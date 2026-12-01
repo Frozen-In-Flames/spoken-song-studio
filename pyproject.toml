@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spoken-song-studio"
+version = "1.0.0"
+description = "Offline studio: lyrics and an emotion in, a spoken song in Aries Hilton's own voice out."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+voice = ["piper-tts>=1.2"]
+
+[project.scripts]
+spoken-song = "spoken_song.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["spoken_song*"]
