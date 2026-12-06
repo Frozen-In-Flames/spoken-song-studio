@@ -98,8 +98,27 @@ Stdlib-only Python package `spoken_song`, CLI `spoken-song`.
   above threshold). `test_timbre.py`, 9 tests.
 - Morphing direction, real voice: envelope spectral distance
   1.2625 before, 1.1010 after, strength 0.3, on the demo vocal.
-- Onset alignment: 0.0 ms, pinned by `test_vocal_cli.py`; demo
-  vocal length 7.133 s equals MIDI grid length 7.133 s.
+- Onset alignment, measured: the v1.0.0 figure of 0.0 ms was true
+  by construction (the renderer appended 0.0 per syllable because
+  samples are placed at the grid onset) and has been replaced by a
+  measurement. `vocal.measure_onset_errors` finds, per syllable,
+  the first sample reaching 10% of that syllable window's peak in
+  the rendered vocal track. On the regenerated demo render
+  (17 syllables, 143 bpm): max onset error 389.8 ms, mean
+  244.3 ms. The placement is exact; the voice model's syllable
+  attacks are not, and the report now says the measured number
+  instead of the constructed one. `test_vocal_cli.py` proves the
+  measurement is real: a backend with 30 ms of leading silence
+  measures at 30 ms, and a silent syllable measures as None, never
+  as zero. Demo vocal length 7.133 s equals MIDI grid length
+  7.133 s.
+- Mixed song: the v1.0.0 deliverable was a vocal WAV plus a MIDI
+  file. `spoken_song/arrangement.py` now renders the composed
+  arrangement (melody, harmony, bass, drums) to audio on the
+  vocal's grid and mixes it under the vocal; the demo ships
+  `demo/out/song.wav` (7.133 s) beside the vocal stem, and
+  `tests/test_arrangement.py` covers grid length, audibility,
+  and the mix.
 - Genre validity: every shipped profile generates parseable MIDI
   with a tempo event. `test_genre_midi.py`. Golden file
   `tests/golden_song.mid` pins known MIDI bytes.
@@ -108,10 +127,10 @@ Stdlib-only Python package `spoken_song`, CLI `spoken-song`.
 - Negative controls, all green: non-voice reference rejected (pure
   tone and white noise), empty lyrics rejected, unknown genre
   rejected, unknown emotion rejected.
-- Full suite: 36 / 36 green.
+- Full suite: 41 / 41 green.
 - Demo: `demo/run_demo.sh` produces `demo/out/vocal.wav`,
-  `demo/out/song.mid`, `demo/out/mix_report.json` from the fixture
-  lyric. Listening check by measurement (see release notes):
+  `demo/out/song.wav` (the mixed song), `demo/out/song.mid`,
+  `demo/out/mix_report.json` from the fixture lyric. Listening check by measurement (see release notes):
   per-syllable energy on all 17 windows, recognizer transcription
   of the shipped vocal recovering about 4 of 17 words; stronger
   morph (0.5) and louder harmony (0.45) measured and rejected at
@@ -121,7 +140,13 @@ Stdlib-only Python package `spoken_song`, CLI `spoken-song`.
 
 - Claim 1: PROVEN (signature stability, morph direction measured,
   STFT round-trip 0.0000).
-- Claim 2: PROVEN (onset alignment 0.0 ms, length match 0.000 s).
+- Claim 2: claim as stated, syllables delivered on the melody's
+  exact onsets; as implemented and measured, sample placement is
+  exact and length match is 0.000 s, but the measured energy
+  onsets lag the grid by up to 389.8 ms (mean 244.3 ms) on the
+  demo render because of the voice model's own attack shapes.
+  PROVEN as a measured figure, with the v1.0.0 "0.0 ms" wording
+  withdrawn as definitional rather than measured.
 - Claim 3: PROVEN in compositional form (harmony as additional
   spoken voices; overlap measured under ceiling). Audio
   pitch-shifting of the lead: UNPROVEN, not claimed, v1.1

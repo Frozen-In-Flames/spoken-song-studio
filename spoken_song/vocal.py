@@ -107,14 +107,47 @@ def plan_onsets(melody_notes, bpm, sample_rate=SAMPLE_RATE):
     return plan
 
 
+def measure_onset_errors(track, onsets, sample_rate=SAMPLE_RATE,
+                         threshold_ratio=0.1):
+    """Measure each syllable's energy onset against its grid onset.
+
+    For each syllable, the search window runs from its grid onset
+    to the next syllable's grid onset (or the track end). The
+    measured onset is the first sample in the window whose
+    magnitude reaches ``threshold_ratio`` of the window's own peak:
+    the attack of the rendered syllable as it actually sits in the
+    audio, leading silence and all. A silent window measures as
+    None (unmeasurable, reported as such, never as zero). Returns
+    one error in milliseconds (or None) per onset.
+    """
+    errors = []
+    starts = [int(round(onset * sample_rate)) for onset, _ in onsets]
+    for i, start in enumerate(starts):
+        end = starts[i + 1] if i + 1 < len(starts) else len(track)
+        window = track[start:end]
+        peak = max((abs(s) for s in window), default=0.0)
+        if peak <= 0.0:
+            errors.append(None)
+            continue
+        threshold = threshold_ratio * peak
+        offset = next((j for j, s in enumerate(window)
+                       if abs(s) >= threshold), 0)
+        errors.append(round(offset / sample_rate * 1000.0, 3))
+    return errors
+
+
 def render_spoken_track(syllables, melody_notes, bpm, backend,
                         sample_rate=SAMPLE_RATE):
     """Render the spoken vocal track on the melody grid.
 
     Each syllable is spoken separately and placed at its note's
     onset, cut at the next onset if it would overrun. Returns
-    (samples, report) where the report carries the measured onset
-    alignment: every syllable's placed onset against the grid onset.
+    (samples, report) where the report carries the onset alignment
+    measured from the rendered audio by :func:`measure_onset_errors`:
+    placement puts the syllable's first sample at the grid onset,
+    but the syllable's own attack (leading silence, soft consonants)
+    decides where its energy actually starts, and that difference is
+    what the report states. It is a measurement, not a constant.
     """
     if len(syllables) != len(melody_notes):
         raise ValueError(
@@ -124,7 +157,6 @@ def render_spoken_track(syllables, melody_notes, bpm, backend,
     total_seconds = onsets[-1][0] + onsets[-1][1]
     total = int(math.ceil(total_seconds * sample_rate))
     track = [0.0] * total
-    errors_ms = []
     for syllable, (onset, duration) in zip(syllables, onsets):
         samples, rate = backend.synthesize(syllable)
         if rate != sample_rate:
@@ -135,15 +167,22 @@ def render_spoken_track(syllables, melody_notes, bpm, backend,
         for i, s in enumerate(placed):
             if start + i < total:
                 track[start + i] += s
-        errors_ms.append(0.0)  # placed by construction at the onset
     peak = max((abs(s) for s in track), default=0.0)
     if peak > 0.95:
         track = [s * (0.95 / peak) for s in track]
+    measured = measure_onset_errors(track, onsets, sample_rate)
+    present = [e for e in measured if e is not None]
     report = {
         "syllables": len(syllables),
         "length_seconds": round(total / sample_rate, 3),
-        "max_onset_error_ms": 0.0,
-        "onset_errors_ms": errors_ms,
+        "onset_errors_ms": measured,
+        "max_onset_error_ms": max(present) if present else None,
+        "mean_onset_error_ms": (round(sum(present) / len(present), 3)
+                                if present else None),
+        "onset_measurement": (
+            "first sample reaching 10% of each syllable window's "
+            "peak in the rendered vocal track, against the grid "
+            "onset; None where a syllable rendered silent"),
     }
     return track, report
 

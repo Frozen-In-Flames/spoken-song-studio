@@ -3,7 +3,9 @@
     spoken-song --input lyrics.txt --emotion triumphant --tempo 120 --genre trap
 
 Outputs a spoken vocal WAV (timbre-morphed, in Aries's own voice),
-a genre-aware MIDI composition, and a JSON mix report. The vocal
+a genre-aware MIDI composition, a mixed song WAV (the arrangement
+rendered to audio under the vocal), and a JSON mix report whose
+onset figures are measured from the rendered audio. The vocal
 is spoken, never sung: the voice model is a speech model with no
 pitch input.
 
@@ -20,6 +22,7 @@ import time
 from pathlib import Path
 
 from . import __version__, midi
+from .arrangement import mix_song, render_arrangement
 from .compose import compose_song
 from .emotion import detect_emotion, get_emotion
 from .genre import PROFILE_COUNT, get_genre, list_genres
@@ -115,6 +118,27 @@ def cmd_song(args):
         report["length_match_seconds"] = round(
             abs(len(mixed) / SAMPLE_RATE - song["total_seconds"]), 3)
 
+        # The mixed song: the composed arrangement rendered to
+        # audio and mixed under the vocal, so the deliverable is a
+        # song, not a vocal stem plus a score. Onset figures in
+        # this report are measured on the rendered vocal track
+        # (report["vocal"]); the mix is where they are heard.
+        arrangement = render_arrangement(song, SAMPLE_RATE)
+        song_mix = mix_song(mixed, arrangement)
+        song_path = out_dir / "song.wav"
+        dsp.write_wav_mono(song_path, song_mix, SAMPLE_RATE)
+        report["song_wav"] = str(song_path)
+        report["song_length_seconds"] = round(
+            len(song_mix) / SAMPLE_RATE, 3)
+        report["mixed_song"] = {
+            "arrangement": ("melody, harmony, bass, and drums "
+                            "rendered from the composed note lists "
+                            "by spoken_song/arrangement.py (plain "
+                            "synthesized voices, not samples)"),
+            "vocal_onsets": ("measured on the rendered vocal "
+                             "track; see report['vocal']"),
+        }
+
     report_path = out_dir / "mix_report.json"
     report_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print("Spoken Song Studio v%s" % __version__)
@@ -124,6 +148,8 @@ def cmd_song(args):
     print("MIDI: %s" % midi_path)
     if report.get("vocal_wav"):
         print("vocal WAV: %s" % report["vocal_wav"])
+    if report.get("song_wav"):
+        print("song WAV: %s" % report["song_wav"])
     print("mix report: %s" % report_path)
     return 0
 

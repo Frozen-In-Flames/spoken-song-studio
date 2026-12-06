@@ -139,15 +139,20 @@ effective after the emotion factor).
 - Spectral distance to the reference before / after morphing:
   1.2625 / 1.1010 at morph strength 0.3 (envelope distance, shape
   only; a 13% move toward the reference)
-- Spoken-melody onset alignment error: 0.0 ms by construction
-  (syllables placed at grid onsets; test pins it)
+- Spoken-melody onset alignment error, measured on the rendered
+  vocal (first sample reaching 10% of each syllable window's peak
+  against the grid onset): max 389.8 ms, mean 244.3 ms across the
+  17 demo syllables. Sample placement is exact; the voice model's
+  syllable attacks are not. The v1.0.0 figure of 0.0 ms was true
+  by construction and has been withdrawn; the mix report now
+  carries the measured per-syllable errors.
 - Rendered vocal length vs MIDI grid length: 7.133 s vs 7.133 s,
   difference 0.000 s
 - Harmony spectral overlap: third 0.6994, fifth 0.6989 (ceiling
   0.75; gains held at 0.30)
 - Pure-Python FFT cost: 0.84 s of compute per second of audio for
   STFT plus ISTFT; profile build 1.42 s for 2.82 s of reference
-- Tests: 36 / 36 green, including all negative controls
+- Tests: 41 / 41 green, including all negative controls
 
 ## Listening check
 
@@ -176,7 +181,7 @@ measurement, not an ear.
 | Claim | Status | Proof |
 | --- | --- | --- |
 | A reference voice can be analyzed by STFT into a timbre signature and morphed onto another vocal offline, without a neural network | Proven | `test_timbre.py`: signature stability, morphing direction measured (distance decreases), STFT round-trip |
-| Lyrics plus an emotion label drive a vocal line, each syllable on its melody note's onset | Proven | `test_vocal_cli.py`: onset alignment test; demo render |
+| Lyrics plus an emotion label drive a vocal line, each syllable on its melody note's onset | Proven as placed; energy onsets measured, not exact (max 389.8 ms on the demo render) | `test_vocal_cli.py`: onset measurement tests (a 30 ms delayed attack measures at 30 ms); demo mix report |
 | A harmony layer generates backing vocals from the lead, mixed without frequency masking | Proven (compositional form) | `harmony.py` mix report: per-voice spectral overlap measured; audio pitch-shift of the lead is unproven and not claimed |
 | A genre engine generates authentic rhythmic, harmonic, and instrumentation structures across 50+ genres as playable MIDI | Unproven as stated (50+); proven for the 12 shipped profiles | `test_genre_midi.py`: every shipped profile generates parseable MIDI; the 50+ target is future work |
 | The whole studio runs fully offline on a local machine | Proven | stdlib only; no network call in the package; tests run offline |
@@ -188,10 +193,11 @@ sh demo/run_demo.sh trap triumphant
 ```
 
 A fixture lyric plus an emotion plus a genre, run through
-`spoken-song`, producing the spoken vocal WAV, the MIDI
-composition, and the JSON mix report. The MIDI opens in a DAW (or
-is parsed by the test reader) and the note grid matches the vocal
-onsets.
+`spoken-song`, producing the spoken vocal WAV, the mixed song
+WAV (the composed arrangement rendered to audio under the vocal
+by `spoken_song/arrangement.py`), the MIDI composition, and the
+JSON mix report. The MIDI opens in a DAW (or is parsed by the
+test reader) and the note grid matches the vocal onsets.
 
 ## License
 

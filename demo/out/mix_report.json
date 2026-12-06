@@ -4,26 +4,28 @@
   "vocal": {
     "syllables": 17,
     "length_seconds": 7.133,
-    "max_onset_error_ms": 0.0,
     "onset_errors_ms": [
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0
-    ]
+      389.751,
+      204.671,
+      178.322,
+      125.034,
+      302.812,
+      287.12,
+      289.66,
+      260.045,
+      218.231,
+      284.263,
+      232.063,
+      1.451,
+      354.014,
+      227.12,
+      319.184,
+      263.855,
+      216.1
+    ],
+    "max_onset_error_ms": 389.751,
+    "mean_onset_error_ms": 244.335,
+    "onset_measurement": "first sample reaching 10% of each syllable window's peak in the rendered vocal track, against the grid onset; None where a syllable rendered silent"
   },
   "genre": "Trap",
   "emotion": "triumphant",
@@ -33,28 +35,28 @@
   "total_seconds": 7.133,
   "genre_profiles_shipped": 12,
   "midi": "demo/out/song.mid",
-  "render_seconds": 15.02,
+  "render_seconds": 18.71,
   "harmony": {
     "voices": {
       "third": {
         "gain": 0.3,
         "offset_ms": 17.2,
-        "spectral_overlap": 0.6994
+        "spectral_overlap": 0.7015
       },
       "fifth": {
         "gain": 0.3,
         "offset_ms": 12.9,
-        "spectral_overlap": 0.6989
+        "spectral_overlap": 0.6999
       }
     },
-    "peak_before_limit": 1.2284
+    "peak_before_limit": 1.2568
   },
   "timbre_morph": {
     "frames": 304,
-    "spectral_distance_before": 1.2625,
-    "spectral_distance_after": 1.101,
+    "spectral_distance_before": 1.2783,
+    "spectral_distance_after": 1.1296,
     "morph_strength": 0.3,
-    "morph_seconds": 11.49
+    "morph_seconds": 9.99
   },
   "voice_profile": "demo/voice-profile.json",
   "reverb": {
@@ -65,5 +67,11 @@
   "vocal_wav": "demo/out/vocal.wav",
   "vocal_length_seconds": 7.133,
   "grid_length_seconds": 7.133,
-  "length_match_seconds": 0.0
+  "length_match_seconds": 0.0,
+  "song_wav": "demo/out/song.wav",
+  "song_length_seconds": 7.133,
+  "mixed_song": {
+    "arrangement": "melody, harmony, bass, and drums rendered from the composed note lists by spoken_song/arrangement.py (plain synthesized voices, not samples)",
+    "vocal_onsets": "measured on the rendered vocal track; see report['vocal']"
+  }
 }

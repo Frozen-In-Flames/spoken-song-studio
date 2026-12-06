@@ -78,7 +78,52 @@ class TestVocal(unittest.TestCase):
                                        default=0.0), 0.0, places=6)
             after = track[onset:onset + int(0.005 * RATE)]
             self.assertGreater(max(abs(s) for s in after), 0.1)
-        self.assertEqual(report["max_onset_error_ms"], 0.0)
+        # The report's onset figure is measured from the rendered
+        # audio, not asserted from the placement grid: the stub
+        # burst attacks immediately, so the measured error is
+        # small, real, and not a pinned constant.
+        self.assertIsNotNone(report["max_onset_error_ms"])
+        self.assertLess(report["max_onset_error_ms"], 1.0)
+        self.assertEqual(len(report["onset_errors_ms"]),
+                         len(song["syllables"]))
+        self.assertTrue(all(e is not None
+                            for e in report["onset_errors_ms"]))
+
+    def test_onset_error_is_measured_not_constructed(self):
+        # A backend whose syllables carry 30 ms of leading silence
+        # must produce a measured onset error near 30 ms. Under the
+        # old by-construction report this read 0.0 no matter what
+        # the audio contained.
+        class DelayedBackend:
+            def synthesize(self, text):
+                lead = int(0.030 * RATE)
+                burst = [0.0] * lead + [
+                    0.5 * math.sin(2 * math.pi * 440 * t / RATE)
+                    for t in range(int(0.1 * RATE))]
+                return burst, RATE
+
+        lyrics = "rise up stand tall"
+        song = compose_song(lyrics, get_genre("trap"),
+                            get_emotion("triumphant"), tempo=120)
+        _track, report = vocal.render_spoken_track(
+            song["syllables"], song["melody"], song["bpm"],
+            DelayedBackend())
+        self.assertGreaterEqual(report["max_onset_error_ms"], 25.0)
+        self.assertLessEqual(report["max_onset_error_ms"], 35.0)
+
+    def test_silent_syllable_measures_as_none_not_zero(self):
+        class SilentBackend:
+            def synthesize(self, text):
+                return [0.0] * int(0.1 * RATE), RATE
+
+        lyrics = "rise up"
+        song = compose_song(lyrics, get_genre("trap"),
+                            get_emotion("triumphant"), tempo=120)
+        _track, report = vocal.render_spoken_track(
+            song["syllables"], song["melody"], song["bpm"],
+            SilentBackend())
+        self.assertEqual(report["onset_errors_ms"], [None, None])
+        self.assertIsNone(report["max_onset_error_ms"])
 
     def test_syllable_overrun_cut_at_next_onset(self):
         # A 0.1 s burst on a 0.25 s note grid is fine; a burst longer

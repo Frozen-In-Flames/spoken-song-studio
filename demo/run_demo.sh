@@ -1,8 +1,8 @@
 #!/bin/sh
 # Demo walkthrough for Spoken Song Studio v1.0.0.
 # A fixture lyric plus an emotion plus a genre, run through
-# spoken-song, producing the spoken vocal WAV, the MIDI
-# composition, and the JSON mix report.
+# spoken-song, producing the spoken vocal WAV, the mixed song
+# WAV, the MIDI composition, and the JSON mix report.
 #
 # Usage: sh demo/run_demo.sh [genre] [emotion]
 # Defaults: trap / triumphant. Needs the voice model
