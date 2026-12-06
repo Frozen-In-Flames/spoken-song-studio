@@ -188,6 +188,14 @@ measurement, not an ear.
 
 ## Demo
 
+Live demo: https://frozen-in-flames.github.io/spoken-song-studio/
+
+The demo page plays the shipped demo render: the vocal stem and
+the mixed song, separately and together, the exact WAV files in
+`demo/out/`. Published December 6, 2026; with the demo operating
+where a listener can open it, this closes the register gap:
+TRL 6 to TRL 7 in the Dec 6, 2026 TRL register.
+
 ```sh
 sh demo/run_demo.sh trap triumphant
 ```

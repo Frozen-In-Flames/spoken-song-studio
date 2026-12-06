@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spoken Song Studio, Live Demo</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #1a1a1a; background: #fafafa; }
+  h1 { font-size: 1.6rem; }
+  .panel { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+  button { font-size: 1rem; padding: 0.6rem 1.2rem; margin-right: 0.5rem; cursor: pointer; }
+  audio { width: 100%; margin: 0.5rem 0; }
+  .note { font-size: 0.9rem; color: #555; }
+  code { background: #eee; padding: 0 0.25rem; border-radius: 3px; }
+</style>
+</head>
+<body>
+<h1>Spoken Song Studio, Live Demo</h1>
+<p>An offline studio that turns lyrics and an emotion into a finished song in Aries Hilton's own voice. This page plays the shipped demo render: the fixture lyric below, emotion <strong>triumphant</strong>, genre <strong>trap</strong>, 143 BPM, 17 syllables, 7.133 seconds.</p>
+<p><em>Rise up now / stand tall in the fire / we carry the light / through the long night</em></p>
+<p><strong>Spoken, not sung.</strong> The voice model is a speech model with no pitch input, so the vocal line speaks the lyric syllables at the melody's onsets, in his cloned timbre. Nothing on this page claims the vocal is sung.</p>
+
+<div class="panel">
+  <h2>The vocal stem</h2>
+  <audio id="vocal" controls preload="metadata" src="vocal.wav"></audio>
+  <h2>The mixed song</h2>
+  <p class="note">The composed arrangement (melody, harmony, bass, and drums, rendered from the composed note lists by <code>spoken_song/arrangement.py</code>; plain synthesized voices, not samples) mixed under the vocal.</p>
+  <audio id="song" controls preload="metadata" src="song.wav"></audio>
+  <h2>Both together</h2>
+  <button id="bothBtn">Play both together</button>
+  <button id="stopBtn">Stop both</button>
+  <p class="note">Starts the stem and the mix at the same moment so the vocal can be heard against its own arrangement. Both files are 7.133 s, 22050 Hz mono, the exact files shipped in the repository under <code>demo/out/</code>.</p>
+</div>
+
+<div class="panel">
+  <h2>Measured, not constructed</h2>
+  <ul>
+    <li>Syllable placement on the grid is exact; the voice model's syllable attacks are not. Measured on the rendered vocal (first sample reaching 10% of each syllable window's peak, against the grid onset): <strong>max onset error 389.751 ms, mean 244.335 ms</strong> across the 17 syllables. An earlier by-construction figure of 0.0 ms was withdrawn; the full per-syllable table is in <code>demo/out/mix_report.json</code> in the repository.</li>
+    <li>Vocal length 7.133 s equals the MIDI grid length 7.133 s exactly.</li>
+    <li>The genre claim is proven for the 12 shipped profiles; a 50+ genre claim is labeled unproven in the repository and is not made here.</li>
+  </ul>
+  <p>Full claims, proofs, and the unproven list: <a href="https://github.com/Frozen-In-Flames/spoken-song-studio">Frozen-In-Flames/spoken-song-studio</a>.</p>
+</div>
+
+<script>
+const vocal = document.getElementById('vocal');
+const song = document.getElementById('song');
+document.getElementById('bothBtn').addEventListener('click', () => {
+  vocal.pause(); song.pause();
+  vocal.currentTime = 0; song.currentTime = 0;
+  vocal.play(); song.play();
+});
+document.getElementById('stopBtn').addEventListener('click', () => {
+  vocal.pause(); song.pause();
+  vocal.currentTime = 0; song.currentTime = 0;
+});
+</script>
+</body>
+</html>
